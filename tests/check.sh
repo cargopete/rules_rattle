@@ -12,9 +12,13 @@ for step in Contracts Theorem Verdict; do
 done
 
 fixture=(--@rattle//bazel:rattle=//tests:driver --symlink_prefix=fixture- --platform_suffix=-fixture --nocache_test_results)
-"$bazel" test "${fixture[@]}" --test_output=errors //tests:fixture_test //examples/app:check //examples/app:mir
+"$bazel" test "${fixture[@]}" --test_output=errors //tests:fixture_test //examples/app:check //examples/app:mir \
+    //tests/upstream:check //tests/upstream:mir //tests/upstream:fixture_test
 for file in app/app.rti app/app.rtc answer/answer.rti answer/answer.rtc app/app.rtm answer/answer.rtm; do
     test -s "fixture-bin/examples/$file"
+done
+for ext in rti rtc rtm; do
+    test -s "fixture-bin/tests/upstream/consumer.$ext"
 done
 # The fixture prints "fixture", so the real output assertion must reject it.
 if "$bazel" test "${fixture[@]}" //examples/app:app_test > "$tmp/negative" 2>&1; then

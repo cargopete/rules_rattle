@@ -1,0 +1,29 @@
+# Keep the direct upstream load used by crotalus sync to exercise provider compatibility.
+load("//:defs.bzl", "rattle_check", "rattle_mir", "rattle_run_test")
+load("@rattle//bazel:rules.bzl", "rattle_binary")
+
+rattle_binary(
+    name = "consumer",
+    deps = [
+        "@rattle//library/std",
+        "//examples/answer",
+    ],
+    proved = False,
+)
+
+rattle_check(
+    name = "check",
+    crates = [":consumer"],
+)
+
+rattle_mir(
+    name = "mir",
+    crate = ":consumer",
+)
+
+rattle_run_test(
+    name = "fixture_test",
+    binary = ":consumer",
+    stdout = "fixture\n",
+    tags = ["manual"],
+)
